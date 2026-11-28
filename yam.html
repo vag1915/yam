@@ -36,7 +36,7 @@ body.sans-cadre .nav:focus { outline: none; }
 .vue { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .centre { align-items: center; justify-content: center; padding: 16px; }
 .haut { flex: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 8px 4px; }
-.scores { font-size: 15px; text-align: right; line-height: 1.5; min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.scores { font-size: 18px; text-align: right; line-height: 1.5; min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .ligne-score { padding: 1px 6px; border-radius: 6px; cursor: pointer; }
 .scores.bat { flex-direction: row; align-items: stretch; justify-content: space-around; gap: 6px; text-align: center; }
 .scores.bat .ligne-score { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; border: 2px solid #777; border-radius: 10px; padding: 1px 3px; }
@@ -112,6 +112,16 @@ body.sans-cadre .nav:focus { outline: none; }
 .bloc-sc thead th { text-align: center; }
 .bloc-sc tr.calc td, .bloc-sc tr.calc th { color: #ddd; }
 .bloc-sc tr.tot td { border-top: 2px solid var(--blanc); }
+.bloc-sc .sc-h { display: none; }
+@media (orientation: landscape) {
+  .bloc-sc .sc-v { display: none; }
+  .bloc-sc .sc-h { display: table; width: 100%; table-layout: fixed; font-size: 15px; }
+  .bloc-sc .sc-h th, .bloc-sc .sc-h td { padding: 3px 0; text-align: center; border: 1px solid #555; text-transform: none; overflow: hidden; }
+  .bloc-sc .sc-h thead th { font-size: 12px; }
+  .bloc-sc .sc-h td.calc { color: #ddd; font-size: 14px; }
+  .bloc-sc .sc-h .eh { display: inline; } .bloc-sc .sc-h .ev { display: none; }
+  .bloc-sc { flex: 1 1 100%; }
+}
 .ok { width: 100%; }
 .liste { display: flex; flex-direction: column; gap: 8px; font-size: 20px; }
 .liste > div { padding: 4px 8px; border-radius: 8px; }
@@ -121,7 +131,7 @@ body.sans-cadre .nav:focus { outline: none; }
 /* En partie, l'engrenage et les scores passent dans la colonne de droite : la grille monte jusqu'en haut de l'écran. */
 .dessus > .haut { flex-direction: column; align-items: center; width: 100%; padding: 0; gap: 2px; }
 .engrenage[hidden] { display: none; }
-.dessus .scores { flex: none; width: 100%; align-items: flex-end; text-align: right; font-size: 14px; line-height: 1.3; }
+.dessus .scores { flex: none; width: 100%; align-items: flex-end; text-align: right; font-size: 17px; line-height: 1.3; }
 .dessus .scores.bat { flex-direction: column; align-items: stretch; }
 .grille.standard .gc { min-height: 29px; }
 @media all {
@@ -145,13 +155,13 @@ body.sans-cadre .nav:focus { outline: none; }
   .tour { font-size: 17px; }
   .score-tour { font-size: 24px; padding: 0 8px; }
   .grille-box { flex: 1 1 auto; max-width: 100%; width: 100%; min-height: 0; overflow: auto; padding: 10px 2px 0; }
-  .grille { width: 100%; max-width: none; justify-content: stretch; grid-template-columns: auto repeat(var(--nn, 18), minmax(0, 1fr)); gap: 3px 2px; }
+  .grille { width: 100%; max-width: none; justify-content: stretch; grid-template-columns: var(--tpl, auto repeat(var(--nn, 18), minmax(0, 1fr))); gap: 3px 2px; }
   .grille > * { grid-row: var(--gr); grid-column: var(--gc); }
   .gl { justify-content: center; text-align: center; padding: 0; font-size: 16px; line-height: 1; min-height: 24px; }
   .gc { min-height: 54px; font-size: 24px; line-height: 1; padding: 0; border-width: 2px; border-radius: 5px; }
   .gc.entete { min-height: 54px; width: 36px; font-size: 22px; }
   .grille.standard, .grille.bataille { --cw: auto; }
-  .grille.standard .gl { font-size: 13px; letter-spacing: -0.5px; }
+  .grille.standard .gl { font-size: 14px; letter-spacing: -0.9px; }
   .grille.bataille .gl { font-size: 16px; }
   .grille.standard .gc { min-height: 44px; font-size: 18px; letter-spacing: -0.5px; }
   .grille.bataille .gc { min-height: 50px; font-size: 22px; }
@@ -1151,7 +1161,7 @@ body.des-blancs .de.kept svg circle, body.des-blancs .de.joker svg circle { fill
   function majDe(i) { lab(dice[i].el, texteDe(dice[i])); }
   function mesurer() {
     const W = zone.clientWidth, H = zone.clientHeight;
-    sz = Math.max(12, Math.min(W * 0.86 / 5 * 0.9, 90, H * 0.8));
+    sz = Math.max(12, Math.min(W * 0.86 / 5 * 0.9, 90, H * 0.8) * 0.88);
     zone.style.setProperty('--sz', sz + 'px');
   }
   function pointDansPiste(W, H) {
@@ -1285,6 +1295,7 @@ body.des-blancs .de.kept svg circle, body.des-blancs .de.joker svg circle { fill
     }
     const lg = lignes();
     box.style.setProperty('--nn', lg.length);
+    box.style.setProperty('--tpl', 'auto ' + lg.map(function (L) { return L.t && L.t !== 'diff' ? 'minmax(0, 1.4fr)' : 'minmax(0, 1fr)'; }).join(' '));
     if (nc > 1) {
       for (let c = 0; c < nc; c++) { headEls[c].style.setProperty('--gr', String(2 + c)); headEls[c].style.setProperty('--gc', '1'); }
     }
@@ -1815,6 +1826,7 @@ body.des-blancs .de.kept svg circle, body.des-blancs .de.joker svg circle { fill
       const parle = [];
       const calcs = [];
       for (let c = 0; c < nc; c++) calcs.push(calcCol(F, c));
+      const H = [];
       lignes().forEach(function (L) {
         html += '<tr class="' + (L.t ? 'calc' : '') + (L.t === 'total' ? ' tot' : '') + '"><th>' + (L.t ? LIB_CALC[L.t] : LIB[L.k]) + '</th>';
         for (let c = 0; c < nc; c++) {
@@ -1829,7 +1841,23 @@ body.des-blancs .de.kept svg circle, body.des-blancs .de.joker svg circle { fill
         html += '</tr>';
       });
       tb.innerHTML = html + '</tbody>';
+      tb.className = 'sc-v';
       bloc.appendChild(tb);
+      /* version horizontale (paysage) : une ligne par colonne de la grille */
+      const th = document.createElement('table');
+      th.className = 'sc-h'; th.setAttribute('aria-hidden', 'true');
+      let hh = '<thead><tr>' + (nc > 1 ? '<th></th>' : '') + lignes().map(function (L) { return '<th>' + (L.t ? LIBC_CALC[L.t] : LIBC[L.k]) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      for (let c = 0; c < nc; c++) {
+        hh += '<tr>' + (nc > 1 ? '<th>' + enteteHtml(c) + '</th>' : '');
+        lignes().forEach(function (L) {
+          let v;
+          if (L.t) { const t = calcs[c]; v = L.t === 'prime' ? t.p35 + t.p100 : t[L.t]; } else v = F.cols[c].v[L.k];
+          hh += '<td' + (L.t ? ' class="calc"' : '') + '>' + (v === null || v === undefined ? '' : v) + '</td>';
+        });
+        hh += '</tr>';
+      }
+      th.innerHTML = hh + '</tbody>';
+      bloc.appendChild(th);
       lab(bloc, nom(i) + ', ' + tot + (bat ? ' points de vie' : ' points') + '. ' + parle.join('. ') + '.');
       box.appendChild(bloc);
     }
