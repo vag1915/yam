@@ -2336,3 +2336,20 @@ body.des-blancs .de.kept svg circle, body.des-blancs .de.joker svg circle { fill
   if (RAPIDE || window.__test) window.__yam = { reg: reg, P: P, G: G, scoreC: scoreC, scoreCase: scoreCase, calcCol: calcCol, scoreFiche: scoreFiche, jouable: jouable, joueSolo: joueSolo, descr: descr, nom: nom, dice: dice, configurer: configurer, remiseAZero: remiseAZero, demarrer: demarrer, ETAPES: ETAPES, nouvelleFiche: nouvelleFiche, idsCases: idsCases, nbCasesTotal: nbCasesTotal, majGrille: majGrille, lancerTournoi: lancerTournoi, get T() { return T; }, jouerCase: jouerCase, suivant: suivant, SON: SON };
 })();
 </script>
+<script>
+/* Ajuste l'écran à la zone réellement visible (avec une petite marge), pour que rien ne soit coupé en bas. */
+(function () {
+  function ajuster() {
+    try {
+      var e = document.getElementById('ecran'); if (!e) return;
+      var vv = window.visualViewport;
+      var h = Math.min(window.innerHeight, document.documentElement.clientHeight || 9999, vv ? vv.height : 9999);
+      e.style.height = Math.floor(h * 0.95) + 'px';
+    } catch (x) { /* rien */ }
+  }
+  ajuster(); setTimeout(ajuster, 400); setTimeout(ajuster, 1500);
+  window.addEventListener('resize', ajuster);
+  window.addEventListener('orientationchange', function () { setTimeout(ajuster, 300); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', ajuster);
+})();
+</script>
